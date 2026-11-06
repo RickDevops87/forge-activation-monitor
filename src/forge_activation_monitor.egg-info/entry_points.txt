@@ -1,0 +1,2 @@
+[console_scripts]
+forge-activations = forge_activation_monitor.cli:main

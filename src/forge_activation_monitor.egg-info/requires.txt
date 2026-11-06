@@ -1,0 +1,7 @@
+torch
+transformers
+numpy
+scikit-learn
+
+[dev]
+pytest
