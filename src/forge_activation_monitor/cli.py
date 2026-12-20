@@ -122,6 +122,18 @@ def cmd_chat(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_capture_proxy(a: argparse.Namespace) -> int:
+    from .capture_proxy import serve_capture
+    serve_capture(a.upstream, a.protocol, a.output, a.port)
+    return 0
+
+
+def cmd_capture_run(a: argparse.Namespace) -> int:
+    from .capture_proxy import launch_capture
+    command = a.harness[1:] if a.harness and a.harness[0] == "--" else a.harness
+    return launch_capture(a.upstream, a.protocol, a.output, command, a.port)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="forge-activations", description=(
         "Monitor observable hosted model events using file-configured OpenAI-compatible providers, or discover "
@@ -201,6 +213,19 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--tools-file", help="JSON array of function definitions; requests are captured, never executed")
     s.add_argument("--output", required=True, help="new hosted evidence directory (must not exist)")
     s.set_defaults(func=cmd_chat)
+    s = sub.add_parser("capture-proxy", help="capture authorized local client API traffic")
+    s.add_argument("--upstream", required=True, help="fixed full provider endpoint")
+    s.add_argument("--protocol", required=True, choices=["openai-chat", "openai-responses", "anthropic"])
+    s.add_argument("--output", required=True, help="new private evidence directory; parent must exist")
+    s.add_argument("--port", type=int, default=8788)
+    s.set_defaults(func=cmd_capture_proxy)
+    s = sub.add_parser("capture-run", help="launch an unmodified harness through the local capture proxy")
+    s.add_argument("--upstream", required=True, help="fixed full provider endpoint")
+    s.add_argument("--protocol", required=True, choices=["openai-chat", "openai-responses", "anthropic"])
+    s.add_argument("--output", required=True, help="new private evidence directory; parent must exist")
+    s.add_argument("--port", type=int, default=8788)
+    s.add_argument("harness", nargs=argparse.REMAINDER, help="-- followed by the harness command")
+    s.set_defaults(func=cmd_capture_run)
     return p
 
 
@@ -209,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.func(args)
     except Exception as e:  # concise error for users; tracebacks via python -X dev if needed
-        if args.command in ("monitor-events", "providers", "chat"):
+        if args.command in ("monitor-events", "providers", "chat", "capture-proxy", "capture-run"):
             if isinstance(e, (OSError, ValueError)):
                 print(f"error: {e}", file=sys.stderr)
                 return 2
