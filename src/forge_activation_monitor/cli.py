@@ -228,6 +228,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_capture_run)
     from .observation import add_parser as add_observation_parser
 
+    from .assessment import add_parser as add_assessment_parser
+
+    add_assessment_parser(sub)
     add_observation_parser(sub)
     return p
 
