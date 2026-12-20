@@ -226,6 +226,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--port", type=int, default=8788)
     s.add_argument("harness", nargs=argparse.REMAINDER, help="-- followed by the harness command")
     s.set_defaults(func=cmd_capture_run)
+    from .observation import add_parser as add_observation_parser
+
+    add_observation_parser(sub)
     return p
 
 
